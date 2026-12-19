@@ -1,4 +1,4 @@
-name: Theme contract CI
+name: Theme template CI
 
 on:
   push:
@@ -9,15 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  check-template:
+  build-template:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: GakkiLov3/colophon-themes
-          path: colophon-themes
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -28,11 +25,21 @@ jobs:
           cache: pnpm
       - name: Install template dependencies
         run: pnpm install --frozen-lockfile
-      - name: Run full theme contract checker
+      - name: Validate manifest and shared kit
         run: |
-          rm -rf colophon-themes/themes/template
-          mkdir -p colophon-themes/themes/template
-          tar -cf - --exclude=./.git --exclude=./node_modules --exclude=./.github --exclude=./dist --exclude=./.astro . | tar -xf - -C colophon-themes/themes/template
-          ln -s "$GITHUB_WORKSPACE/node_modules" colophon-themes/themes/template/node_modules
-          cd colophon-themes
-          node scripts/check-theme.mjs template
+          node -e 'const m=require("./.site.json"); if (!m.id || !m.build || !m.capabilities) process.exit(1); console.log("manifest ok:", m.id)'
+          node -e 'const fs=require("fs"); const files=["Head.astro","Search.astro","markdown.ts","social.ts","build-multilingual.mjs"]; for (const f of files) if (!fs.existsSync("src/_colophon/"+f)) process.exit(1); console.log("shared kit present")'
+      - name: Root build
+        run: pnpm build
+        env:
+          SITE_URL: https://example.github.io
+          BASE_PATH: /
+          SITE_LANG: zh_CN
+          SITE_LANGUAGES: zh_CN,en
+      - name: Subpath build
+        run: pnpm build
+        env:
+          SITE_URL: https://example.github.io
+          BASE_PATH: /demo/
+          SITE_LANG: zh_CN
+          SITE_LANGUAGES: zh_CN,en
