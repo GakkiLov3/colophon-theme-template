@@ -16,11 +16,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: GakkiLov3/colophon-themes
-          path: colophon-themes
-          persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.28.5
@@ -32,6 +27,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Type-check Astro components
         run: pnpm check
+      # Check out after astro check so the nested repository is not included in the type-check file scan.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: GakkiLov3/colophon-themes
+          path: colophon-themes
+          persist-credentials: false
       - name: Run full theme contract checker
         run: |
           rm -rf colophon-themes/themes/template
