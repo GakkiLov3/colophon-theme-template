@@ -2,3 +2,9 @@ dist/
 .astro/
 node_modules/
 .build/
+.env
+.env.*
+.env.production
+.DS_Store
+*.log
+.colophon-build.lock
