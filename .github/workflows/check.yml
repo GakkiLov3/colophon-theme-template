@@ -37,7 +37,7 @@ jobs:
         run: |
           rm -rf colophon-themes/themes/template
           mkdir -p colophon-themes/themes/template
-          tar -cf - --exclude=./.git --exclude=./node_modules --exclude=./.github --exclude=./dist --exclude=./.astro . | tar -xf - -C colophon-themes/themes/template
+          tar -cf - --exclude=./.git --exclude=./node_modules --exclude=./.github --exclude=./dist --exclude=./.astro --exclude=./colophon-themes --exclude=./.build . | tar -xf - -C colophon-themes/themes/template
           ln -s "$GITHUB_WORKSPACE/node_modules" colophon-themes/themes/template/node_modules
           cd colophon-themes
           node scripts/check-theme.mjs template
